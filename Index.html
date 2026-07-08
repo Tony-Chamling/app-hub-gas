@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_blank">
+  <meta charset="utf-8">
+  <!--
+    Logo + tab favicon both come from one URL (LOGO_URL in Code.gs → <?= logoUrl ?>).
+    In GAS the real tab icon is set by setFaviconUrl() in doGet — the page runs in
+    a sandboxed iframe, so the <link rel="icon"> below is ignored for the tab (kept
+    only for standalone / non-GAS use). apple-touch-icon = small two-tone V for the
+    iOS home screen (best-effort). See README.
+  -->
+  <link rel="icon" type="image/png" href="<?= logoUrl ?>">
+  <link rel="apple-touch-icon" href="data:image/png;base64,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">
+  <?!= include('css'); ?>
+</head>
+<body>
+
+  <header class="hub-header">
+    <div class="hub-title">
+      <img class="hub-logo" src="<?= logoUrl ?>" alt="V K Shah"
+           width="640" height="357" decoding="async" referrerpolicy="no-referrer">
+      <span>App&nbsp;Hub</span>
+    </div>
+    <input id="searchBox" class="hub-search" type="search"
+           placeholder="Search apps…" autocomplete="off" aria-label="Search apps">
+  </header>
+
+  <main id="appGrid" class="hub-main" aria-live="polite">
+    <!-- tiles rendered by JavaScript.html -->
+  </main>
+
+  <div id="emptyMsg" class="hub-empty" style="display:none">
+    No apps found.<br>
+    <small>Add rows in the <b>Apps</b> sheet, then reload this page.</small>
+  </div>
+
+  <footer class="hub-footer">
+    <a href="<?= sheetUrl ?>" class="hub-manage">✏️ Manage apps</a>
+    <span class="hub-version"><?= version ?></span>
+  </footer>
+
+  <script>
+    var APPS = <?!= appsJson ?> || [];
+  </script>
+  <?!= include('JavaScript'); ?>
+</body>
+</html>

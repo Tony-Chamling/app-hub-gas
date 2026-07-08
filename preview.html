@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>App Hub — local preview</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/qMJ41rVF/Gemini-Generated-Image-1vtc2b1vtc2b1vtc.png">
+  <!--
+    LOCAL PREVIEW ONLY — a flattened, standalone copy of the deployed GAS app
+    (Index.html + css.html + JavaScript.html). The live app injects the app list
+    from the Apps sheet; here it's the sample APPS array near the bottom.
+    Do NOT paste this file into Apps Script. Open it in a browser to see the design.
+  -->
+  <style>
+    :root {
+      --hub-brand: #1e6b34;        /* same dark green as the checklist app */
+      --hub-brand-dark: #145025;
+      --hub-bg: #f4f6f4;
+      --hub-text: #1f2937;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--hub-bg);
+      color: var(--hub-text);
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Header ── */
+    .hub-header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--hub-brand);
+      padding: 12px 16px calc(12px + 2px);
+      padding-top: calc(12px + env(safe-area-inset-top));
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.18);
+    }
+    .hub-title {
+      color: #fff; font-size: 1.15rem; font-weight: 600;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .hub-logo {
+      height: 40px; width: auto;
+      display: block;
+      border-radius: 8px;
+      background: #fff;
+      padding: 4px 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.25);
+      flex: 0 0 auto;
+    }
+    .hub-search {
+      flex: 1 1 160px;
+      min-width: 140px;
+      border: 0; border-radius: 20px;
+      padding: 8px 14px;
+      font-size: .95rem;
+      outline: none;
+      background: rgba(255,255,255,.95);
+    }
+
+    /* ── Grid ── */
+    .hub-main { padding: 14px 14px 70px; max-width: 760px; margin: 0 auto; }
+
+    .hub-cat {
+      font-size: .8rem; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; color: #6b7280;
+      margin: 18px 4px 8px;
+    }
+    .hub-cat:first-child { margin-top: 4px; }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+      gap: 14px 8px;
+    }
+
+    /* ── Tile (phone-home-screen style) ── */
+    .tile {
+      display: flex; flex-direction: column; align-items: center;
+      text-decoration: none; color: var(--hub-text);
+      padding: 4px 2px; border-radius: 12px;
+    }
+    .tile:active { background: rgba(0,0,0,.06); }
+
+    .tile-icon {
+      width: 62px; height: 62px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,.22);
+      margin-bottom: 6px;
+      user-select: none;
+    }
+    .tile-name {
+      font-size: .74rem; line-height: 1.15;
+      text-align: center;
+      max-width: 86px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    /* ── Empty / footer ── */
+    .hub-empty {
+      text-align: center; color: #6b7280;
+      padding: 60px 20px; font-size: 1rem;
+    }
+
+    .hub-footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      padding: 8px 16px;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom));
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .78rem;
+    }
+    .hub-manage { color: var(--hub-brand); text-decoration: none; font-weight: 600; }
+    .hub-version { color: #9ca3af; }
+
+    /* Slightly bigger tiles on desktop */
+    @media (min-width: 600px) {
+      .hub-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 18px 10px; }
+      .tile-icon { width: 72px; height: 72px; font-size: 34px; }
+      .tile-name { font-size: .8rem; max-width: 104px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hub-header">
+    <div class="hub-title">
+      <img class="hub-logo" src="https://i.ibb.co/qMJ41rVF/Gemini-Generated-Image-1vtc2b1vtc2b1vtc.png"
+           alt="V K Shah" width="640" height="357" decoding="async" referrerpolicy="no-referrer">
+      <span>App&nbsp;Hub</span>
+    </div>
+    <input id="searchBox" class="hub-search" type="search"
+           placeholder="Search apps…" autocomplete="off" aria-label="Search apps">
+  </header>
+
+  <main id="appGrid" class="hub-main" aria-live="polite"></main>
+
+  <div id="emptyMsg" class="hub-empty" style="display:none">
+    No apps found.<br>
+    <small>Add rows in the <b>Apps</b> sheet, then reload this page.</small>
+  </div>
+
+  <footer class="hub-footer">
+    <a href="#" class="hub-manage">✏️ Manage apps</a>
+    <span class="hub-version">v1.6 — 13 Jun 2026 (local preview)</span>
+  </footer>
+
+  <script>
+    // Sample data — the live app replaces this with rows from the Apps sheet.
+    var APPS = [
+      { name: 'Compliance Checklist', url: 'https://example.com', icon: '✅', color: '#1e6b34', category: 'Company Apps', order: 1, desc: 'Daily compliance & task checklist' },
+      { name: 'Gmail',    url: 'https://mail.google.com',              icon: '✉️', color: '#d93025', category: 'Google', order: 1, desc: '' },
+      { name: 'Drive',    url: 'https://drive.google.com',             icon: '📁', color: '#1a73e8', category: 'Google', order: 2, desc: '' },
+      { name: 'Calendar', url: 'https://calendar.google.com',          icon: '📅', color: '#188038', category: 'Google', order: 3, desc: '' },
+      { name: 'Sheets',   url: 'https://docs.google.com/spreadsheets', icon: '📊', color: '#0f9d58', category: 'Google', order: 4, desc: '' }
+    ];
+  </script>
+
+  <script>
+    'use strict';
+
+    var BRAND_GREEN = '#1e6b34';
+    var grid   = document.getElementById('appGrid');
+    var empty  = document.getElementById('emptyMsg');
+    var search = document.getElementById('searchBox');
+
+    function render(filter) {
+      var q = (filter || '').trim().toLowerCase();
+      var apps = APPS.filter(function (a) {
+        if (!q) return true;
+        return (a.name + ' ' + a.category + ' ' + (a.desc || '')).toLowerCase().indexOf(q) !== -1;
+      });
+
+      grid.innerHTML = '';
+      empty.style.display = apps.length ? 'none' : 'block';
+
+      var lastCat = null, section = null;
+      apps.forEach(function (a) {
+        if (a.category !== lastCat) {
+          lastCat = a.category;
+          grid.appendChild(makeHeading(a.category));
+          section = document.createElement('div');
+          section.className = 'hub-grid';
+          grid.appendChild(section);
+        }
+        section.appendChild(makeTile(a));
+      });
+    }
+
+    function makeHeading(text) {
+      var h = document.createElement('div');
+      h.className = 'hub-cat';
+      h.textContent = text;
+      return h;
+    }
+
+    function makeTile(a) {
+      var el = document.createElement('a');
+      el.className = 'tile';
+      el.rel = 'noopener noreferrer';
+
+      if (/^https?:\/\//i.test(a.url)) {
+        el.href = a.url;
+        el.target = '_blank';
+      } else {
+        el.href = 'javascript:void(0)';
+        el.addEventListener('click', function () {
+          alert('"' + a.name + '" has no valid URL yet.');
+        });
+      }
+
+      var icon = document.createElement('div');
+      icon.className = 'tile-icon';
+      icon.style.background = safeColor(a.color);
+      icon.textContent = a.icon || '🔗';
+
+      var name = document.createElement('div');
+      name.className = 'tile-name';
+      name.textContent = a.name;
+
+      if (a.desc) el.title = a.desc;
+      el.appendChild(icon);
+      el.appendChild(name);
+      return el;
+    }
+
+    function safeColor(c) {
+      c = String(c || '').trim();
+      return (/^#[0-9a-f]{3,8}$/i.test(c) || /^[a-z]+$/i.test(c)) ? c : BRAND_GREEN;
+    }
+
+    search.addEventListener('input', function () { render(this.value); });
+    render('');
+  </script>
+</body>
+</html>

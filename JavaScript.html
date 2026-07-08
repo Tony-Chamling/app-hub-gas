@@ -1,0 +1,83 @@
+<script>
+  'use strict';
+  // APPS is injected by Index.html at render time (from the Apps sheet).
+
+  var BRAND_GREEN = '#1e6b34';                    // tile-colour fallback (mirrors Code.gs)
+  var grid   = document.getElementById('appGrid');
+  var empty  = document.getElementById('emptyMsg');
+  var search = document.getElementById('searchBox');
+
+  /** Re-render the grid, showing only apps that match the search text. */
+  function render(filter) {
+    var q = (filter || '').trim().toLowerCase();
+    var apps = APPS.filter(function (a) {
+      if (!q) return true;
+      return (a.name + ' ' + a.category + ' ' + (a.desc || '')).toLowerCase().indexOf(q) !== -1;
+    });
+
+    grid.innerHTML = '';
+    empty.style.display = apps.length ? 'none' : 'block';
+
+    // Group by category, preserving the server-side sort order.
+    var lastCat = null, section = null;
+    apps.forEach(function (a) {
+      if (a.category !== lastCat) {
+        lastCat = a.category;
+        grid.appendChild(makeHeading(a.category));
+        section = document.createElement('div');
+        section.className = 'hub-grid';
+        grid.appendChild(section);
+      }
+      section.appendChild(makeTile(a));
+    });
+  }
+
+  function makeHeading(text) {
+    var h = document.createElement('div');
+    h.className = 'hub-cat';
+    h.textContent = text;
+    return h;
+  }
+
+  function makeTile(a) {
+    var el = document.createElement('a');
+    el.className = 'tile';
+    el.rel = 'noopener noreferrer';
+
+    if (/^https?:\/\//i.test(a.url)) {
+      el.href = a.url;
+      el.target = '_blank';                       // GAS runs in a sandboxed iframe → new tab
+    } else {
+      el.href = 'javascript:void(0)';
+      el.addEventListener('click', function () {
+        alert('"' + a.name + '" has no valid URL yet.\n\n' +
+              'Open "Manage apps" (bottom-left), paste the full https:// link in ' +
+              'the URL column, then reload.');
+      });
+    }
+
+    var icon = document.createElement('div');
+    icon.className = 'tile-icon';
+    icon.style.background = safeColor(a.color);
+    icon.textContent = a.icon || '🔗';
+
+    var name = document.createElement('div');
+    name.className = 'tile-name';
+    name.textContent = a.name;
+
+    if (a.desc) el.title = a.desc;
+    el.appendChild(icon);
+    el.appendChild(name);
+    return el;
+  }
+
+  /** Allow only a hex colour or a plain colour keyword; else fall back to brand.
+      Stops an odd sheet value from leaking arbitrary CSS into the inline style. */
+  function safeColor(c) {
+    c = String(c || '').trim();
+    return (/^#[0-9a-f]{3,8}$/i.test(c) || /^[a-z]+$/i.test(c)) ? c : BRAND_GREEN;
+  }
+
+  search.addEventListener('input', function () { render(this.value); });
+  render('');
+</script>
